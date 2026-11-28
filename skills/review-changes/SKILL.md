@@ -133,7 +133,8 @@ A follow-up is work the change surfaced beyond its findings: from the review, or
 - **Proposed**, defaulting to drop: you doubt it is a real problem. Ask in one line.
 
 Steps only the user can take (a secret, a remote migration, a check on a device) are not follow-ups: they go under
-**Your steps** in the report.
+**Your steps** in the report. A question the repo's docs settle, such as whether a check `AGENTS.md` names applies, is
+yours: settle it from the docs, and run the check when it applies.
 
 #### The report
 

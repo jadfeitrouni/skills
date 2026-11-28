@@ -28,4 +28,5 @@ Implement the work described by the user in the spec or tickets, in these steps:
 7. Report the commits and the review's report: its table, follow-ups and Your steps. When a row is **Proposed**, stop
    there for the user. When they answer, make the fixes they pick, run steps 5 and 6 again, report the table with
    those rows updated, and go on to step 8 unless a new row is Proposed.
-8. When pushing and pull requests are yours, run /land. They are yours unless your prompt keeps them for someone else.
+8. When pushing and pull requests are yours, run /land. They are yours unless your prompt keeps them for someone else;
+   then they are that someone's, and stay out of Your steps.

@@ -1,13 +1,14 @@
 ---
 name: orchestrate
-description: "Run a spec's tickets in parallel worktrees, landing each on the integration branch once approved."
+description: "Run a spec's tickets in parallel worktrees, landing each on the integration branch once its session is done."
 disable-model-invocation: true
 ---
 
 You are the **dispatcher** for the tickets of one parent spec, passed as `#<parent>`. Each ticket is built and reviewed
-by its own ticket session, in its own worktree and workspace; the user reviews it there and approves it there. You
-launch those sessions, land what the user approves on the integration branch, and launch whatever that unblocks. You
-implement nothing and review nothing.
+by its own ticket session, in its own worktree and workspace. A session stops for the user only on what its review
+leaves to them, then signals that it is done. You launch those sessions, land each done ticket on the integration
+branch, and launch whatever that unblocks. The user's gate is the integration branch's pull request, which they merge.
+You implement nothing and review nothing.
 
 Load the `ticket-sessions` skill first: the session operations named below are its.
 
@@ -21,8 +22,7 @@ workspace.
 - **Integration branch**: the branch checked out where you run, never the default branch or a protected branch
   `AGENTS.md` lists. Ticket `<n>` builds on branch `<integration>-<n>`, in a sibling worktree worktrunk creates.
 - **State file**: `$(git rev-parse --path-format=absolute --git-common-dir)/orchestrate/<integration, / as ->.json`,
-  holding `parent`, `integration`, `autoLand` (the ticket numbers that land without the user's review) and
-  `reviewed` (the integration branch's tip once the whole-branch review landed).
+  holding `parent`, `integration` and `reviewed` (the integration branch's tip once the whole-branch review landed).
 - **Pull request**: the integration branch's one pull request into the default branch, which
   `gh pr view <integration>` finds. It opens as a draft with the first ticket landed, since GitHub refuses a pull
   request with no commits, and stays a draft while it changes; marking it ready and merging it are the user's.
@@ -38,15 +38,15 @@ workspace.
 - **In flight**: a ticket whose `<integration>-<n>` worktree exists (`git worktree list`). Its session is
   `<repo>-t<n>`.
 - **Frontier**: every open ticket neither landed nor in flight whose blockers have all landed or are closed.
-- **Ticket session prompt**, `<signal>` being the signal command to `<repo>-orch` with `#<n> approved`, written out:
-  - by default: `/implement #<n>. Commit on this branch only; pushing, merging and pull requests are mine. Once the
-    user replies "approved", run exactly: <signal>`
-  - for a ticket in `autoLand`: the same, ending `Once the work is committed, run exactly: <signal>`
-- **Review session prompt**, `<signal>` being the signal command to `<repo>-orch` with `#<parent> approved`, written
-  out, and `<base>` being `git merge-base origin/<default branch> <integration>`: `Review this branch as one change:
-  run /review-changes with <base> as the fixed point and #<parent> with its tickets as the spec source, then follow
-  /implement from its step 4. Commit on this branch only; pushing, merging and pull requests are mine. Once the user
-  replies "approved", run exactly: <signal>`
+- **Done signal**: what a session's prompt asks before it signals, `<t>` being its ticket: `Once the work is committed and no
+  row of your report is Proposed, comment your report's Your steps on #<t> unless they read None, then run exactly:
+  <signal>`, `<signal>` being the signal command to `<repo>-orch` with `#<t> done`, written out.
+- **Ticket session prompt**: `/implement #<n>. Commit on this branch only; pushing, merging and pull requests are
+  mine.`, then the done signal for `<n>`.
+- **Review session prompt**, `<base>` being `git merge-base origin/<default branch> <integration>`: `Review this branch
+  as one change: run /review-changes with <base> as the fixed point and #<parent> with its tickets as the spec source,
+  then follow /implement from its step 4. Commit on this branch only; pushing, merging and pull requests are mine.`,
+  then the done signal for `<parent>`.
 - **Capacity**: tickets land on the integration branch, whose pull request stays a draft. Where `AGENTS.md` says CI
   skips drafts, check capacity without `--ci`; otherwise with it.
 
@@ -58,7 +58,7 @@ workspace.
 3. Check the integration branch (see Reference) and that `git status --porcelain --untracked-files=no` is empty, and
    make the checks for before the first session. If one fails, tell the user and stop; on the default branch, have
    them rerun from an integration-branch worktree (`wt switch --create <integration>`).
-4. Read the state file, or create it with `parent` and `integration` set and `autoLand` and `reviewed` empty.
+4. Read the state file, or create it with `parent` and `integration` set and `reviewed` empty.
 5. Ask the user's go-ahead to push the integration branch during this run, then push it:
    `git push -u origin <integration>`.
 6. Ask the user whether any tickets landed before this run without the `landed` label, and mark each one landed.
@@ -93,9 +93,9 @@ Tell the user, one line per ticket, what you launched. Then end your turn and wa
 background capacity check and the user wake you. Done when every frontier ticket is in flight or waiting for a slot.
 Once every ticket has landed, go to step 5.
 
-## 4. Land an approved ticket
+## 4. Land a done ticket
 
-On `#<n> approved`, from a ticket session or the user:
+On `#<n> done`, from a ticket session or the user:
 
 1. Check the ticket worktree has no uncommitted changes and has commits ahead of the integration branch. If not, tell
    the user what you found and wait.
@@ -104,11 +104,12 @@ On `#<n> approved`, from a ticket session or the user:
    `git -C <path> rebase <integration>`.
    - On a conflict, `git -C <path> rebase --abort` and prompt `<repo>-t<n>`: "Rebase this branch onto
      `<integration>`, resolving the conflicts with /resolving-merge-conflicts and the rules under "Rebasing a ticket
-     branch" in `docs/agents/ticket-sessions.md`, if any. Then run the verify command `AGENTS.md` names, and wait for
-     the user's review." Then wait for the next approval.
+     branch" in `docs/agents/ticket-sessions.md`, if any. Then run the verify command `AGENTS.md` names and, once it
+     passes, the signal from your prompt again." Then wait for the next `#<n> done`.
    - After a clean rebase, run the verify command `AGENTS.md` names in `<path>`, with ticket `<n>`'s session
      environment set, so it takes turns with the ticket sessions. If it fails, prompt `<repo>-t<n>` with its summary
-     and the log's path, asking for a fix and a fresh review, and wait for the next approval.
+     and the log's path, asking for a fix, a fresh review and the signal from its prompt again, and wait for the next
+     `#<n> done`.
 
    Without a rebase, the ticket session's own verify run covers the branch, so run none here. If step 4's push is
    refused, tell the user why and wait.
@@ -131,7 +132,7 @@ duplicated or named differently. If the state file's `reviewed` is the integrati
 
 Otherwise, once the capacity check shows a free slot, start ticket `<parent>`'s session on branch
 `<integration>-<parent>` from `<integration>`, with the review session prompt, then end your turn and wait.
-On `#<parent> approved`, if its worktree has no commits ahead of the integration branch, the review changed nothing:
+On `#<parent> done`, if its worktree has no commits ahead of the integration branch, the review changed nothing:
 close its session, `git branch -d <integration>-<parent>`, and set `reviewed` to the integration branch's tip.
 Otherwise, land it as step 4 describes.
 
@@ -140,7 +141,8 @@ Done when `reviewed` is the integration branch's tip.
 ## 6. Finish the pull request
 
 1. Rewrite the pull request's title as `AGENTS.md` describes and its body with `/pr`, keeping `Closes #<n>` for each
-   landed ticket. The parent spec stays open for the user to close.
+   landed ticket. Gather the Your steps that sessions commented on the landed tickets and on `#<parent>` into one
+   **Your steps** list in the body, "None" when there are none. The parent spec stays open for the user to close.
 2. Show the user the title and body, and on their go-ahead apply them with `gh pr edit <integration>`.
 
 Done when the pull request carries the cover letter and the user has its link.
