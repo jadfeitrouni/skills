@@ -148,14 +148,15 @@ Report every finding and follow-up as one table, a row each, findings in review 
 
 | # | Kind | Finding | Outcome |
 |---|---|---|---|
-| S1 | Hard | `orders/api.ts` types the response as `any`, which `CODING_STANDARDS.md` forbids. | Fixed: typed as `OrderResponse`. |
-| S2 | Judgement | `price`, `currency` and `taxRate` travel together through four functions in `checkout/` (Data Clumps). | Proposed: a `Money` type across four signatures. Fixing: one type for three values used only here. Leaving: three parameters stay in step by hand. |
-| S3 | Judgement | `checkout/cart.ts` names the discounted subtotal `tmp2`, which hides what it holds (Mysterious Name). | Fixed: renamed `discountedSubtotal`. |
+| S1 | Hard | **CODING_STANDARDS.md**: `orders/api.ts` types the response as `any`, which the standards forbid. | Fixed: typed as `OrderResponse`. |
+| S2 | Judgement | **Data Clumps**: `price`, `currency` and `taxRate` travel together through four functions in `checkout/`. | Proposed: a `Money` type across four signatures. Fixing: one type for three values used only here. Leaving: three parameters stay in step by hand. |
+| S3 | Judgement | **Mysterious Name**: `checkout/cart.ts` names the discounted subtotal `tmp2`, which hides what it holds. | Fixed: renamed `discountedSubtotal`. |
 | P1 | Hard | The spec rejects refunds after 30 days; `refunds.ts` accepts them. | Fixed: `refunds.ts` rejects them. |
 | F1 | Follow-up | `invoices/pdf.ts` still formats prices by hand, which the change made stale. | Fixed: uses `formatPrice`. |
 
 Write each row so someone who has seen neither the diff nor the review can decide on it: what is wrong, where (file
-and function), and why it matters. Name the code rather than quoting it. Each outcome starts with **Fixed**, saying
+and function), and why it matters. Lead each Standards finding with the rule it breaks in bold: the hard check, the
+standard's file or the smell, so findings can be counted by rule across reviews. Name the code rather than quoting it. Each outcome starts with **Fixed**, saying
 what changed, **Proposed**, **Disputed** or **Filed**, with the link. Under the table, write "No follow-ups" when
 there are none, then the **Your steps** list, "None" when it is empty.
 

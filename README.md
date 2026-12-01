@@ -60,7 +60,7 @@ The skills hold no repo specifics. Each repo supplies those through its own `AGE
 | `orchestrate` | user | Run a spec's tickets in parallel sessions and land them on an integration branch |
 | `dispatch` | user | Run triaged standalone issues in parallel sessions, each landed through its own pull request |
 | `improve-codebase-architecture` | user | Find deepening opportunities, report them visually, grill the one you pick |
-| `retro` | user | Review a session for improvements to the agent's environment |
+| `retro` | user | Review a session, or a window of a repo's work, for improvements to the agent's environment |
 | `grilling` | model | The interview primitive behind `grill-me`, `triage` and `improve-codebase-architecture` |
 | `domain-modeling` | model | Keep `GLOSSARY.md` and ADRs current |
 | `codebase-design` | model | Deep-module vocabulary, used by `tdd` |
@@ -117,7 +117,7 @@ its MIT license. They were last synced with his repo at `fe3b143` (1 December 20
 | `diagnosing-bugs` | `skills/engineering/diagnosing-bugs` | unchanged |
 | `improve-codebase-architecture` | `skills/engineering/improve-codebase-architecture` | ADRs only screen out refactors already rejected |
 | `pr` | `skills/engineering/pr`, itself from Dex Horthy's `show-me` | unchanged |
-| `retro` | `skills/engineering/retro` | a mistake a rule already covers escalates to a check; each check proven on the mistake |
+| `retro` | `skills/engineering/retro` | also runs over a window of a repo's work, counting review findings by rule; a mistake a rule already covers escalates to a check, proven on the mistake |
 | `setup-skills` | `skills/engineering/setup-matt-pocock-skills` | renamed; writes the low-risk rule; no `/wayfinder` operations; domain docs read ADRs as history |
 | `resolving-merge-conflicts` | `skills/engineering/resolving-merge-conflicts`, since removed upstream | unchanged |
 | `review-changes` | `skills/engineering/code-review` | renamed; reviews uncommitted work too; hard checks (comments among them), finding kinds, stop reasons, follow-up routing and an outcome table |

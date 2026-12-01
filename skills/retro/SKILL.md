@@ -1,6 +1,6 @@
 ---
 name: retro
-description: "Conduct a retrospective on a coding session."
+description: "Conduct a retrospective on a coding session, or on a window of a repo's work."
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,10 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 
 1. Call the Skill tool with `writing-for-agents` for the writing style guide.
 
-2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
+2. Read the primary sources for what the user names: a session, or a **window** of one repo's work (a period such as "the last two weeks", or an orchestrate run's parent spec). With neither named, default to the current session.
+
+   - For a session: its log, searching the session logs on this machine.
+   - For a window: start from the review tables its work posted, in the bodies of the pull requests merged in it (`gh pr list --state merged --search 'merged:>=<date>' --json number,title,body`) and, for an orchestrate run, in the comments on the parent's tickets. Count the rows by the rule each one leads with and by outcome. A rule broken in two or more pull requests or tickets is a **mistake class**; read only the sessions behind the largest classes, for how the mistake happened. Run `scripts/comments.mjs --days <window in days, doubled>` in the repo: its weekly table shows whether the comment rate is falling.
 
 3. Look for candidates for improvement in these categories.
 

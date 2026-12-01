@@ -38,9 +38,9 @@ workspace.
 - **In flight**: a ticket whose `<integration>-<n>` worktree exists (`git worktree list`). Its session is
   `<repo>-t<n>`.
 - **Frontier**: every open ticket neither landed nor in flight whose blockers have all landed or are closed.
-- **Done signal**: what a session's prompt asks before it signals, `<t>` being its ticket: `Once the work is committed and no
-  row of your report is Proposed, comment your report's Your steps on #<t> unless they read None, then run exactly:
-  <signal>`, `<signal>` being the signal command to `<repo>-orch` with `#<t> done`, written out.
+- **Done signal**: what a session's prompt asks before it signals, `<t>` being its ticket: `Once the work is committed
+  and no row of your report is Proposed, comment your report's table on #<t>, with its Your steps unless they read
+  None, then run exactly: <signal>`, `<signal>` being the signal command to `<repo>-orch` with `#<t> done`, written out.
 - **Ticket session prompt**: `/implement #<n>. Commit on this branch only; pushing, merging and pull requests are
   mine. Right before each run of the verify command, bring in what has landed: git merge --ff-only <integration>;
   when git refuses, verify as is.`, then the done signal for `<n>`. A session that verified on the integration
@@ -146,5 +146,7 @@ Done when `reviewed` is the integration branch's tip.
    landed ticket. Gather the Your steps that sessions commented on the landed tickets and on `#<parent>` into one
    **Your steps** list in the body, "None" when there are none. The parent spec stays open for the user to close.
 2. Show the user the title and body, and on their go-ahead apply them with `gh pr edit <integration>`.
+3. Offer the user `/retro` over this run's window, `#<parent>` and its tickets: the review tables the sessions
+   commented show which mistakes repeated across them.
 
-Done when the pull request carries the cover letter and the user has its link.
+Done when the pull request carries the cover letter, the user has its link, and they have the retro offer.
