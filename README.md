@@ -117,7 +117,7 @@ its MIT license. They were last synced with his repo at `fe3b143` (1 December 20
 | `diagnosing-bugs` | `skills/engineering/diagnosing-bugs` | unchanged |
 | `improve-codebase-architecture` | `skills/engineering/improve-codebase-architecture` | ADRs only screen out refactors already rejected |
 | `pr` | `skills/engineering/pr`, itself from Dex Horthy's `show-me` | unchanged |
-| `retro` | `skills/engineering/retro` | unchanged |
+| `retro` | `skills/engineering/retro` | a mistake a rule already covers escalates to a check; each check proven on the mistake |
 | `setup-skills` | `skills/engineering/setup-matt-pocock-skills` | renamed; writes the low-risk rule; no `/wayfinder` operations; domain docs read ADRs as history |
 | `resolving-merge-conflicts` | `skills/engineering/resolving-merge-conflicts`, since removed upstream | unchanged |
 | `review-changes` | `skills/engineering/code-review` | renamed; reviews uncommitted work too; hard checks (comments among them), finding kinds, stop reasons, follow-up routing and an outcome table |

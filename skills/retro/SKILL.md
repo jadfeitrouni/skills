@@ -22,6 +22,12 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
+   A mistake that a written rule already covers is a **repeat**: the rule failed, so the candidate is whatever enforces
+   it, and the rule goes once that lands. Fix each mistake at the highest level that works: remove the wrong way (one
+   owner for each piece of state, one supported way for each task), then a type that rejects it, then a lint or CI
+   check whose error names the fix, then a test. Prose is for judgement calls only. Prove each proposed check: run it
+   against the session's own mistake and show it fails.
+
 4. Present these candidates to the user, in order of severity.
 
 ## Reference

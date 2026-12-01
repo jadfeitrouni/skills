@@ -70,10 +70,12 @@ failure is a hard violation, whatever the repo documents:
 - **Reuse**: the change adds no logic that already exists elsewhere in the codebase. Evidence: where it exists.
 - **Used**: every parameter, option, hook or branch the change adds has a caller that uses it. Evidence: the search
   that finds none.
-- **Comments**: every comment the change adds, `//` and `/** */` alike, is one line on a why that names, types and
-  tests can't show: a workaround and its cause, a platform quirk, an invariant a reader would break. The story of a
-  change belongs in its commit message. A comment rule the repo documents replaces this one. Evidence: each added
-  comment, with the why it carries or the name, type or test that would carry it instead.
+- **Comments**: every comment the change adds meets the Comments rule in `../../global/AGENTS.md` from this file,
+  pasted in for the sub-agent; a comment rule the repo documents replaces it. A comment fails when it is unclear
+  whether it meets the rule. One that explains a surprise in the repo's own code fails on that code: its evidence is
+  the rename, type or test that would make the comment unnecessary. One that guards the repo's own code ("do not remove",
+  "keep in sync with") fails too: its evidence is the type, test or lint that would enforce the constraint instead. Evidence
+  for any other failing comment: the comment itself.
 
 ### 4. Spawn both sub-agents in parallel
 
@@ -82,7 +84,7 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 **Standards sub-agent prompt** should include:
 
 - The full diff command, the new-file list and the commit list.
-- The list of standards-source files you found in step 3, **plus the smell baseline and the hard checks from step 3** pasted in full — the sub-agent has no other access to them.
+- The list of standards-source files you found in step 3, **plus the smell baseline and the hard checks from step 3, with the Comments rule they name,** pasted in full — the sub-agent has no other access to them.
 - The brief: "Report — per file/hunk where relevant — (a) every place the diff violates a documented standard: cite the standard (file + the rule); (b) any baseline smell you spot: name it and quote the hunk; and (c) every hard check that fails, with its evidence, as a hard violation. Distinguish hard violations from judgement calls — documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Apart from the hard checks, skip anything tooling enforces. Under 400 words."
 
 **Spec sub-agent prompt** should include:

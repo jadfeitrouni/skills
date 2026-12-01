@@ -44,7 +44,8 @@ the landing or stopped.
 
 Read the failed run's log: `gh run view <run id> --log-failed`.
 
-- The change caused it: fix it, verify, commit and push. When the same check fails after three rounds of fixes, stop.
+- The change caused it: fix it, verify, commit and push. After two failed fixes, test what both assumed, as
+  `/implement` step 5 says. When the same check fails after three rounds of fixes, stop.
 - The runner caused it (a lost runner, an install step that timed out): `gh run rerun <run id> --failed`, once for
   this head.
 - A test the change doesn't explain is flaky: stop, naming the test. It gets fixed or deleted, never rerun until green.
