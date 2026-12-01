@@ -18,9 +18,12 @@ That's it. An ADR can be a single paragraph. The value is in recording *that* a 
 
 Only include these when they add genuine value. Most ADRs won't need them.
 
-- **Status** frontmatter (`proposed | accepted | deprecated | superseded by ADR-NNNN`): useful when decisions are revisited
 - **Considered Options**: only when the rejected alternatives are worth remembering
 - **Consequences**: only when non-obvious downstream effects need to be called out
+
+## When a decision changes
+
+The code says _what_ the app does, and stays the source of truth for it. An ADR adds _why_: it is history, and the user's direction outranks it. When the code moves on from an ADR, delete the ADR in the same change. Git keeps it. When the new decision itself passes the bar below, offer a new ADR that lists the old approach in its Considered Options ("we did this, and dropped it, because..."). Also delete any ADR that fails the bar below.
 
 ## Numbering
 
@@ -28,13 +31,16 @@ Scan `docs/adr/` for the highest existing number and increment by one.
 
 ## When to offer an ADR
 
-All three of these must be true:
+Offer one while the user is making the decision with you, and write it once they say yes. All four of these must be true:
 
 1. **Hard to reverse**: the cost of changing your mind later is meaningful
 2. **Surprising without context**: a future reader will look at the code and wonder "why on earth did they do it this way?"
 3. **The result of a real trade-off**: there were genuine alternatives and you picked one for specific reasons
+4. **Beyond the code**: no name, type, test or one-line comment beside the code can carry the why
 
-If a decision is easy to reverse, skip it: you'll just reverse it. If it's not surprising, nobody will wonder why. If there was no real alternative, there's nothing to record beyond "we did the obvious thing."
+If a decision is easy to reverse, skip it: you'll just reverse it. If it's not surprising, nobody will wonder why. If there was no real alternative, there's nothing to record beyond "we did the obvious thing." If the code can carry the why, put it there.
+
+A feature is not a decision. Its behaviour lives in its code, its tests and its spec, so building one ends with no ADR.
 
 ### What qualifies
 

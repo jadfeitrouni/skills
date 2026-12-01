@@ -44,8 +44,10 @@ When your output names a domain concept (in an issue title, a refactor proposal,
 
 If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
 
-## Flag ADR conflicts
+## Read ADRs as history
 
-If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
+An ADR records why a past decision was made. The code is the source of truth for what the app does, and the user's direction outranks both. When your work departs from an ADR, say so in one line:
 
-> _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
+> _Departs from ADR-0007 (event-sourced orders)._
+
+If the user asked for it, carry on: their call stands. Delete the ADR in the same change, and offer a replacement only when the new decision passes the ADR bar in `/domain-modeling`.

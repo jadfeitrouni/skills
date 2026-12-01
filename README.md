@@ -95,25 +95,25 @@ names them, so another tool is one more adapter there.
 ## Credits
 
 Most of these skills are Matt Pocock's, from [mattpocock/skills](https://github.com/mattpocock/skills), used under
-its MIT license. They were last synced with his repo at `5863806` (12 November 2026), so they may lag it.
+its MIT license. They were last synced with his repo at `fe3b143` (1 December 2026), so they may lag it.
 
 | Skill | From mattpocock/skills | Here |
 | --- | --- | --- |
 | `grill-me` | `skills/productivity/grill-me` | unchanged |
 | `grilling` | `skills/productivity/grilling` | unchanged |
 | `writing-for-agents` | `skills/productivity/writing-for-agents` | unchanged |
-| `to-spec` | `skills/engineering/to-spec` | points at `setup-skills` |
-| `to-tickets` | `skills/engineering/to-tickets` | points at `setup-skills` |
-| `triage` | `skills/engineering/triage` | makes the low-risk call |
-| `tdd` | `skills/engineering/tdd` | points at `review-changes` |
-| `domain-modeling` | `skills/engineering/domain-modeling` | unchanged |
+| `to-spec` | `skills/engineering/to-spec` | points at `setup-skills`; reads ADRs as history |
+| `to-tickets` | `skills/engineering/to-tickets` | points at `setup-skills`; reads ADRs as history |
+| `triage` | `skills/engineering/triage` | makes the low-risk call; grilling updates only the glossary |
+| `tdd` | `skills/engineering/tdd` | points at `review-changes`; reads ADRs as history |
+| `domain-modeling` | `skills/engineering/domain-modeling` | stricter ADR bar: beyond the code, never for a feature, written only on the user's yes; ADRs are history the user's direction outranks |
 | `codebase-design` | `skills/engineering/codebase-design` | unchanged |
 | `prototype` | `skills/engineering/prototype` | unchanged |
 | `diagnosing-bugs` | `skills/engineering/diagnosing-bugs` | unchanged |
-| `improve-codebase-architecture` | `skills/engineering/improve-codebase-architecture` | unchanged |
+| `improve-codebase-architecture` | `skills/engineering/improve-codebase-architecture` | ADRs only screen out refactors already rejected |
 | `pr` | `skills/engineering/pr`, itself from Dex Horthy's `show-me` | unchanged |
 | `retro` | `skills/engineering/retro` | unchanged |
-| `setup-skills` | `skills/engineering/setup-matt-pocock-skills` | renamed; writes the low-risk rule; no `/wayfinder` operations |
+| `setup-skills` | `skills/engineering/setup-matt-pocock-skills` | renamed; writes the low-risk rule; no `/wayfinder` operations; domain docs read ADRs as history |
 | `resolving-merge-conflicts` | `skills/engineering/resolving-merge-conflicts`, since removed upstream | unchanged |
 | `review-changes` | `skills/engineering/code-review` | renamed; reviews uncommitted work too; hard checks, finding kinds, stop reasons, follow-up routing and an outcome table |
 | `implement` | `skills/engineering/implement` | campsite rule; reviews before committing and acts on the findings; stops only on Proposed rows; verifies as `AGENTS.md` says; lands through `land` |
