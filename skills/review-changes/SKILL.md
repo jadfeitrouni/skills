@@ -73,9 +73,9 @@ failure is a hard violation, whatever the repo documents:
 - **Comments**: every comment the change adds meets the Comments rule in `../../global/AGENTS.md` from this file,
   pasted in for the sub-agent; a comment rule the repo documents replaces it. A comment fails when it is unclear
   whether it meets the rule. One that explains a surprise in the repo's own code fails on that code: its evidence is
-  the rename, type or test that would make the comment unnecessary. One that guards the repo's own code ("do not remove",
-  "keep in sync with") fails too: its evidence is the type, test or lint that would enforce the constraint instead. Evidence
-  for any other failing comment: the comment itself.
+  the rename, type or test that would make the comment unnecessary. One that guards the repo's own code ("do not
+  remove", "keep in sync with") fails too: its evidence is the type, test or lint that would enforce the constraint
+  instead. Evidence for any other failing comment: the comment itself.
 
 ### 4. Spawn both sub-agents in parallel
 
