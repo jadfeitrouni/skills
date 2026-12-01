@@ -160,11 +160,13 @@ const rex = {
     return json("rex", ["block", "call", "-s", block.session_id, "-b", block.block_id, method]);
   },
   // A label outlives the program that took it, so a block counts as a session only while its agent runs in it.
-  list() {
+  sessionBlocks() {
     return this.blocks()
       .filter((b) => b.creator_name === "com.superlogical.terminal")
-      .filter((b) => SESSION_AGENTS.has(this.call(b, "process").foreground?.name))
-      .map((b) => ({ name: b.label, state: this.blockState(b) }));
+      .filter((b) => SESSION_AGENTS.has(this.call(b, "process").foreground?.name));
+  },
+  list() {
+    return this.sessionBlocks().map((b) => ({ name: b.label, state: this.blockState(b) }));
   },
   // A program reports its status with OSC 7501; Claude Code and Antigravity do once they detect a terminal that answers.
   blockState(block) {
@@ -175,8 +177,8 @@ const rex = {
     return this.blockState(this.block(name));
   },
   block(name) {
-    const block = this.blocks().find((b) => b.label === name);
-    if (!block) throw new Error(`no Rex block labelled ${name}`);
+    const block = this.sessionBlocks().find((b) => b.label === name);
+    if (!block) throw new Error(`no Rex block labelled ${name} with an agent running in it`);
     return block;
   },
   send(name, text) {
