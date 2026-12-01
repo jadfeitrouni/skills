@@ -42,7 +42,9 @@ workspace.
   row of your report is Proposed, comment your report's Your steps on #<t> unless they read None, then run exactly:
   <signal>`, `<signal>` being the signal command to `<repo>-orch` with `#<t> done`, written out.
 - **Ticket session prompt**: `/implement #<n>. Commit on this branch only; pushing, merging and pull requests are
-  mine.`, then the done signal for `<n>`.
+  mine. Right before each run of the verify command, bring in what has landed: git merge --ff-only <integration>;
+  when git refuses, verify as is.`, then the done signal for `<n>`. A session that verified on the integration
+  branch's tip lands without step 4's rebase and verify.
 - **Review session prompt**, `<base>` being `git merge-base origin/<default branch> <integration>`: `Review this branch
   as one change: run /review-changes with <base> as the fixed point and #<parent> with its tickets as the spec source,
   then follow /implement from its step 4. Commit on this branch only; pushing, merging and pull requests are mine.`,

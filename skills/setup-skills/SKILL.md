@@ -89,7 +89,11 @@ propose that the script:
   it (`brew install flock` on macOS);
 - runs its heavy steps under `nice`, and caps parallel jobs with one variable, defaulting to a few cores fewer than
   the machine has, which a slower machine lowers in its shell profile;
-- writes the full output to a gitignored log and prints what failed and how to rerun just that.
+- writes the full output to a gitignored log and prints what failed and how to rerun just that;
+- records each tree a full run passed on (`git add -A` into a copy of the index, then `git write-tree`) under the
+  git common dir, recording nothing when the run changed the tree, and ends at once on a recorded tree. A rerun with
+  nothing changed then costs nothing, from any worktree, and so does a landing that fast-forwards to a tree its
+  session verified.
 
 When `orchestrate` or `dispatch` is installed and the command holds ports or a database, also propose a variable per
 session that keeps parallel sessions apart, such as a port base derived from the ticket number, for the "Session
