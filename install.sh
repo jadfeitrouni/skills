@@ -1,6 +1,7 @@
 #!/bin/sh
 # Links every skill in this repo into each harness's user-level skills folder, so every harness, repo and worktree on
 # the machine runs this checkout. Claude Code reads ~/.claude/skills; OpenCode reads both; Codex reads ~/.agents/skills.
+# Links global/AGENTS.md as the user-level instructions of each harness installed here.
 #
 #   install.sh          clone if missing, then link
 #   install.sh --pull   fast-forward first, keeping the checkout as it is when it has local changes or the pull fails
@@ -27,6 +28,21 @@ fi
 
 SOURCE="$SKILLS_HOME/skills"
 
+# Links $2 to $1, refreshing a link into this checkout and leaving anything else at $2 alone.
+link_into() {
+    if [ -L "$2" ]; then
+        case "$(readlink "$2")" in
+        "$1") ;;
+        "$SKILLS_HOME"/*) ln -sfn "$1" "$2" ;;
+        *) say "$2 links elsewhere; leaving it" ;;
+        esac
+    elif [ -e "$2" ]; then
+        say "$2 is not a link; leaving it"
+    else
+        ln -s "$1" "$2"
+    fi
+}
+
 for target in $TARGETS; do
     mkdir -p "$target"
 
@@ -40,17 +56,12 @@ for target in $TARGETS; do
 
     for skill in "$SOURCE"/*/; do
         skill=${skill%/}
-        dest="$target/$(basename "$skill")"
-        if [ -L "$dest" ]; then
-            case "$(readlink "$dest")" in
-            "$skill") ;;
-            "$SOURCE"/*) ln -sfn "$skill" "$dest" ;;
-            *) say "$dest links elsewhere; leaving it" ;;
-            esac
-        elif [ -e "$dest" ]; then
-            say "$dest is not a link; leaving it"
-        else
-            ln -s "$skill" "$dest"
-        fi
+        link_into "$skill" "$target/$(basename "$skill")"
     done
+done
+
+# The instructions every session loads, linked into each installed harness's user-level instructions file.
+for dest in "$HOME/.claude/CLAUDE.md" "$HOME/.codex/AGENTS.md" "$HOME/.config/opencode/AGENTS.md" \
+    "$HOME/.gemini/GEMINI.md"; do
+    if [ -d "$(dirname "$dest")" ]; then link_into "$SKILLS_HOME/global/AGENTS.md" "$dest"; fi
 done

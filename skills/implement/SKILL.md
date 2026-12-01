@@ -13,11 +13,13 @@ Implement the work described by the user in the spec or tickets, in these steps:
    commit or the user's tree.
    - Build the simplest thing that could possibly work: every new module, type or layer passes the deletion test in
      `/codebase-design`.
+   - Let names, types and tests say what the code does. A comment is one line on a why they can't show, as the
+     Comments hard check in `/review-changes` defines.
    - Follow the campsite rule: leave every file you touch better than you found it. Call logic that already exists
-     rather than copying it, and clear the file's lint warnings, whether or not the ticket caused them. A cleanup that
-     restructures code deletes more than it adds. The ticket bounds what the code does, not how the code you touch is
-     built. Cleanup reaching past the files the change touches is a follow-up, routed as `/review-changes` describes
-     under "Follow-ups".
+     rather than copying it, clear the file's lint warnings, and delete its comments that only say what the code does,
+     whether or not the ticket caused them. A cleanup that restructures code deletes more than it adds. The ticket
+     bounds what the code does, not how the code you touch is built. Cleanup reaching past the files the change
+     touches is a follow-up, routed as `/review-changes` describes under "Follow-ups".
 3. Review the work while it is still uncommitted: run /review-changes with the starting commit as the fixed point and
    the issue or spec as the spec source.
 4. Act on the findings and follow-ups as `/review-changes` describes under "Act on the findings".

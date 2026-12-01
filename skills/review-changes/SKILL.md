@@ -62,7 +62,7 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 - **Middle Man** — a class or function that mostly just delegates onward. → cut it, call the real target direct.
 - **Refused Bequest** — a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
 
-Beside the baseline, the Standards axis always runs three **hard checks**. Each is a fact the reviewer can show, so a
+Beside the baseline, the Standards axis always runs four **hard checks**. Each is a fact the reviewer can show, so a
 failure is a hard violation, whatever the repo documents:
 
 - **Lint**: the repo's linter, as `AGENTS.md` or the package scripts name it, reports no warning in a file the change
@@ -70,6 +70,10 @@ failure is a hard violation, whatever the repo documents:
 - **Reuse**: the change adds no logic that already exists elsewhere in the codebase. Evidence: where it exists.
 - **Used**: every parameter, option, hook or branch the change adds has a caller that uses it. Evidence: the search
   that finds none.
+- **Comments**: every comment the change adds, `//` and `/** */` alike, is one line on a why that names, types and
+  tests can't show: a workaround and its cause, a platform quirk, an invariant a reader would break. The story of a
+  change belongs in its commit message. A comment rule the repo documents replaces this one. Evidence: each added
+  comment, with the why it carries or the name, type or test that would carry it instead.
 
 ### 4. Spawn both sub-agents in parallel
 

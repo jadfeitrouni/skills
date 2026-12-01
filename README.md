@@ -14,6 +14,11 @@ git clone https://github.com/jadfeitrouni/skills ~/repos/skills
 Codex). Edits to the checkout are live at once. It leaves alone anything there it did not link, and removes its links
 to skills that no longer exist. `SKILLS_HOME` moves the checkout.
 
+It also links `global/AGENTS.md`, the instructions every session loads in every repo, as the user-level instructions
+file of each harness installed: `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md` and
+`~/.gemini/GEMINI.md`. An existing file there that it did not link stays, so merge it into `global/AGENTS.md` and
+delete it to take the link. A repo's own `AGENTS.md` wins where the two differ.
+
 To pick up pushed changes, run `install.sh --pull` on a schedule. It skips the pull when the checkout has local
 changes or the network fails:
 
@@ -115,7 +120,7 @@ its MIT license. They were last synced with his repo at `fe3b143` (1 December 20
 | `retro` | `skills/engineering/retro` | unchanged |
 | `setup-skills` | `skills/engineering/setup-matt-pocock-skills` | renamed; writes the low-risk rule; no `/wayfinder` operations; domain docs read ADRs as history |
 | `resolving-merge-conflicts` | `skills/engineering/resolving-merge-conflicts`, since removed upstream | unchanged |
-| `review-changes` | `skills/engineering/code-review` | renamed; reviews uncommitted work too; hard checks, finding kinds, stop reasons, follow-up routing and an outcome table |
-| `implement` | `skills/engineering/implement` | campsite rule; reviews before committing and acts on the findings; stops only on Proposed rows; verifies as `AGENTS.md` says; lands through `land` |
+| `review-changes` | `skills/engineering/code-review` | renamed; reviews uncommitted work too; hard checks (comments among them), finding kinds, stop reasons, follow-up routing and an outcome table |
+| `implement` | `skills/engineering/implement` | campsite rule, which deletes comments that only say what the code does; reviews before committing and acts on the findings; stops only on Proposed rows; verifies as `AGENTS.md` says; lands through `land` |
 
 `orchestrate`, `dispatch`, `land` and `ticket-sessions` are mine.
