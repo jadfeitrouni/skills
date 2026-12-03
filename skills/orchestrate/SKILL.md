@@ -61,9 +61,14 @@ workspace.
    make the checks for before the first session. If one fails, tell the user and stop; on the default branch, have
    them rerun from an integration-branch worktree (`wt switch --create <integration>`).
 4. Read the state file, or create it with `parent` and `integration` set and `reviewed` empty.
-5. Ask the user's go-ahead to push the integration branch during this run, then push it:
-   `git push -u origin <integration>`.
-6. Ask the user whether any tickets landed before this run without the `landed` label, and mark each one landed.
+5. Push the integration branch: `git push -u origin <integration>`, which leaves an up-to-date branch as it is.
+   Running this skill is the user's go-ahead for every push of the integration branch this run makes. If the push is
+   refused, tell the user why and stop.
+6. Find the tickets an earlier run merged but never marked: each local branch `<integration>-<n>` whose tip is an
+   ancestor of `<integration>` and differs from its base. Its base is the `onto` commit of its newest
+   `rebase (finish)` entry in `git reflog show --format='%H %gs' <integration>-<n>`, or else the commit of its
+   oldest entry, where it was created. For each one, finish step 4 from its step 4, marking it landed from
+   `<base>..<integration>-<n>`.
 7. List the in-flight tickets and check each has its `<repo>-t<n>` session (list sessions). Report one with no
    session to the user rather than relaunching it.
 
