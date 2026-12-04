@@ -30,10 +30,11 @@ workspace.
     --jq '.[] | select(.pull_request == null and .parent_issue_url == null
       and .issue_dependencies_summary.blocked_by == 0 and (.assignees | length) == 0
       and ([.labels[].name] | index("in-progress") | not))
-      | {number, title, lowRisk: ([.labels[].name] | index("low-risk") != null)}'
+      | {number, title, lowRisk: ([.labels[].name] | index("low-risk") != null), macosOnly: ([.labels[].name] | index("macos-only") != null)}'
   ```
 
-  An assignee means someone, usually the user, is doing it by hand.
+  An assignee means someone, usually the user, is doing it by hand. On non-macOS (`uname -s` is not `Darwin`), skip
+  entries with `macosOnly: true`.
 - **Low-risk**: the `low-risk` label, set at triage against the rule in `docs/agents/triage-labels.md`.
 - **Branch**: issue `<n>` builds on `dispatch/<n>`, cut from the default branch.
 - **Update the default branch**: `git fetch origin`, then fast-forward the local default branch to
