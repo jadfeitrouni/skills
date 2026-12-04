@@ -186,8 +186,12 @@ const rex = {
     run("rex", ["send", "-s", session_id, "-b", block_id, text]);
     run("rex", ["send-key", "-s", session_id, "-b", block_id, "enter"]);
   },
+  // A Rex pane sets REX_BLOCK but not REX_SESSION.
+  session() {
+    return process.env.REX_SESSION || json("rex", ["whoami", "--json"]).session_id;
+  },
   start(name, { cwd, label, env, prompt }) {
-    const session = process.env.REX_SESSION;
+    const session = this.session();
     const created = json("rex", [
       "window", "new", "-s", session, label, "--focus=false", "--cwd", cwd, "--json",
       "--", ...agentCommand(env, prompt, cwd),
