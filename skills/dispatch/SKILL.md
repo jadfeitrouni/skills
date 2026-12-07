@@ -16,8 +16,8 @@ A spec's tickets are not yours: they have a parent issue and land through `/orch
 Load the `ticket-sessions` skill first: the session operations named below are its.
 
 Your context outlives every ticket, so keep it lean: learn a ticket session's state by reading it, send long command
-output to a log file and read only its tail, and point a user who starts discussing a ticket here to that ticket's
-workspace.
+output to a file in the log folder and read only its tail, and point a user who starts discussing a ticket here to
+that ticket's workspace.
 
 ## Reference
 
@@ -63,7 +63,7 @@ workspace.
 1. Check you are inside the terminal tool; outside it, say so and stop.
 2. If list sessions shows a `<repo>-dispatch` session, another dispatcher already runs this repo's queue: tell the
    user and stop. Otherwise, name yourself `<repo>-dispatch`.
-3. `git fetch origin`, and make the checks for before the first session.
+3. `git fetch origin`, make the log folder, and make the checks for before the first session.
 4. Find the issues already in progress: `gh issue list --state open --label in-progress --json number,title`. For
    each one:
    - With an open pull request from `dispatch/<n>` (`gh pr list --head dispatch/<n> --state open`), its pull request

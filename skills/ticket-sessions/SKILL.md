@@ -24,6 +24,8 @@ tool** this session runs inside: Herdr, the Herdr app or Rex. A session it start
 - **Signal command** to session `<to>` with `<message>`: `node <absolute path of term.mjs> send <to> "<message>"`. A
   ticket session's prompt carries it written out in full, since the session never loads this skill.
 - **Prompt a session**: the signal command with `<repo>-t<n>` as `<to>`.
+- **Log folder**: `mktemp -d`, made once per dispatcher run; keep its path. Long command output goes to a file there.
+  The OS empties its temp directory, so the run never cleans it up.
 - **Mark a session landing**: `node <this skill's directory>/scripts/capacity.mjs --landing=<repo>-t<n>`. A landing
   session mostly waits on its open pull request, so it stops counting against the agent limits; its CI runs still
   count against CI. The mark lasts until the session closes.

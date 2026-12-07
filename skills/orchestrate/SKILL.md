@@ -13,16 +13,18 @@ You implement nothing and review nothing.
 Load the `ticket-sessions` skill first: the session operations named below are its.
 
 Your context outlives every ticket, so keep it lean: learn a ticket session's state by reading it, send long command
-output to a log file and read only its tail, and point a user who starts discussing a ticket here to that ticket's
-workspace.
+output to a file in the log folder and read only its tail, and point a user who starts discussing a ticket here to
+that ticket's workspace.
 
 ## Reference
 
 - **Default branch**: `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`.
 - **Integration branch**: the branch checked out where you run, never the default branch or a protected branch
   `AGENTS.md` lists. Ticket `<n>` builds on branch `<integration>-<n>`, in a sibling worktree worktrunk creates.
-- **State file**: `$(git rev-parse --path-format=absolute --git-common-dir)/orchestrate/<integration, / as ->.json`,
-  holding `parent`, `integration` and `reviewed` (the integration branch's tip once the whole-branch review landed).
+- **Reviewed**: the integration branch's tip once the whole-branch review landed. It lives on GitHub, so nothing local
+  outlives the run. To record `<sha>`, the full tip: ``gh issue comment <parent> --body "Reviewed through \`<sha>\`."``.
+  To read it, newest record first, empty when none:
+  ``gh issue view <parent> --json comments --jq '[.comments[].body | capture("^Reviewed through `(?<sha>[0-9a-f]{40})`").sha] | last // ""'``.
 - **Pull request**: the integration branch's one pull request into the default branch, which
   `gh pr view <integration>` finds. It opens as a draft with the first ticket landed, since GitHub refuses a pull
   request with no commits, and stays a draft while it changes; marking it ready and merging it are the user's.
@@ -61,7 +63,7 @@ workspace.
 3. Check the integration branch (see Reference) and that `git status --porcelain --untracked-files=no` is empty, and
    make the checks for before the first session. If one fails, tell the user and stop; on the default branch, have
    them rerun from an integration-branch worktree (`wt switch --create <integration>`).
-4. Read the state file, or create it with `parent` and `integration` set and `reviewed` empty.
+4. Make the log folder.
 5. Push the integration branch: `git push -u origin <integration>`, which leaves an up-to-date branch as it is.
    Running this skill is the user's go-ahead for every push of the integration branch this run makes. If the push is
    refused, tell the user why and stop.
@@ -73,8 +75,7 @@ workspace.
 7. List the in-flight tickets and check each has its `<repo>-t<n>` session (list sessions). Report one with no
    session to the user rather than relaunching it.
 
-Done when you are `<repo>-orch`, the state file is current, the integration branch is pushed, and you know every
-ticket in flight.
+Done when you are `<repo>-orch`, the integration branch is pushed, and you know every ticket in flight.
 
 ## 2. Read the tickets
 
@@ -125,8 +126,8 @@ On `#<n> done`, from a ticket session or the user:
    branch of the worktree it runs in, so run it in the ticket's:
    `wt -C <path> merge <integration> --no-squash --no-commit --no-remove < /dev/null`.
 4. Push the integration branch (`git push origin <integration>`), then mark the ticket landed from
-   `<tip>..<integration>`. For `#<parent>`, the whole-branch review, mark nothing landed: set the state file's
-   `reviewed` to the integration branch's tip instead.
+   `<tip>..<integration>`. For `#<parent>`, the whole-branch review, mark nothing landed: record the integration
+   branch's tip as reviewed instead.
 5. Close the ticket's session, then `git branch -d <integration>-<n>`: worktrunk kept the branch, which has not merged
    into the default branch, and `git branch -d` judges against the integration branch, where it has landed.
 
@@ -136,15 +137,15 @@ worktree, branch and workspace are gone.
 ## 5. Review the whole branch
 
 Each ticket's review saw only its own diff. This one sees the tickets together, so it catches what parallel sessions
-duplicated or named differently. If the state file's `reviewed` is the integration branch's tip, go to step 6.
+duplicated or named differently. If reviewed reads as the integration branch's tip, go to step 6.
 
 Otherwise, once the capacity check shows a free slot, start ticket `<parent>`'s session on branch
 `<integration>-<parent>` from `<integration>`, with the review session prompt, then end your turn and wait.
 On `#<parent> done`, if its worktree has no commits ahead of the integration branch, the review changed nothing:
-close its session, `git branch -d <integration>-<parent>`, and set `reviewed` to the integration branch's tip.
+close its session, `git branch -d <integration>-<parent>`, and record the integration branch's tip as reviewed.
 Otherwise, land it as step 4 describes.
 
-Done when `reviewed` is the integration branch's tip.
+Done when reviewed reads as the integration branch's tip.
 
 ## 6. Finish the pull request
 
