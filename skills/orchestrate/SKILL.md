@@ -43,7 +43,8 @@ workspace.
   None, then run exactly: <signal>`, `<signal>` being the signal command to `<repo>-orch` with `#<t> done`, written out.
 - **Ticket session prompt**: `/implement #<n>. Commit on this branch only; pushing, merging and pull requests are
   mine. Right before each run of the verify command, bring in what has landed: git merge --ff-only <integration>;
-  when git refuses, verify as is.`, then the done signal for `<n>`. A session that verified on the integration
+  when git refuses, verify as is. The dispatcher rebases onto <integration> and verifies before landing, so a
+  refused merge is neither your step nor the user's.`, then the done signal for `<n>`. A session that verified on the integration
   branch's tip lands without step 4's rebase and verify.
 - **Review session prompt**, `<base>` being `git merge-base origin/<default branch> <integration>`: `Review this branch
   as one change: run /review-changes with <base> as the fixed point and #<parent> with its tickets as the spec source,
