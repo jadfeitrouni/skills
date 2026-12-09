@@ -35,7 +35,8 @@ Look for the originating spec, in this order:
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
-Fetch an issue via the workflow in `docs/agents/issue-tracker.md`.
+Fetch an issue via the workflow in `docs/agents/issue-tracker.md`. When it names a parent (its `## Parent` section),
+fetch the parent too: its decisions bind every ticket under it, so the spec source is both.
 
 ### 3. Identify the standards sources
 
