@@ -129,7 +129,8 @@ On `#<n> done`, from a ticket session or the user:
    `wt -C <path> merge <integration> --no-squash --no-commit --no-remove < /dev/null`.
 4. Push the integration branch (`git push origin <integration>`), then mark the ticket landed from
    `<tip>..<integration>`. For `#<parent>`, the whole-branch review, mark nothing landed: record the integration
-   branch's tip as reviewed instead.
+   branch's tip as reviewed instead. When `<tip>..<integration>` changes `.config/wt.toml`, worktrunk's hooks, the
+   next session start needs their approval: ask the user now to run `! wt config approvals add`.
 5. Close the ticket's session, then `git branch -d <integration>-<n>`: worktrunk kept the branch, which has not merged
    into the default branch, and `git branch -d` judges against the integration branch, where it has landed.
 
