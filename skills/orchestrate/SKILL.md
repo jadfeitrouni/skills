@@ -40,18 +40,20 @@ that ticket's workspace.
 - **In flight**: a ticket whose `<integration>-<n>` worktree exists (`git worktree list`). Its session is
   `<repo>-t<n>`.
 - **Frontier**: every open ticket neither landed nor in flight whose blockers have all landed or are closed.
-- **Done signal**: what a session's prompt asks before it signals, `<t>` being its ticket: `Once the work is committed
-  and no row of your report is Proposed, comment your report's table on #<t>, with its Your steps unless they read
-  None, then run exactly: <signal>`, `<signal>` being the signal command to `<repo>-orch` with `#<t> done`, written out.
+- **Signals**: how a session's prompt ends, `<t>` being its ticket and each `<signal …>` the signal command to
+  `<repo>-orch` with that message, written out: `Once the work is committed and no row of your report is Proposed,
+  comment your report's table on #<t>, with its Your steps unless they read None, then run exactly: <signal "#<t>
+  done">. Whenever you stop short of that, for a Proposed row, a question or a failure you cannot fix, first run
+  exactly: <signal "#<t> waiting: <one-line reason>">.`
 - **Ticket session prompt**: `/implement #<n>. Commit on this branch only; pushing, merging and pull requests are
   mine. Right before each run of the verify command, bring in what has landed: git merge --ff-only <integration>;
   when git refuses, verify as is. The dispatcher rebases onto <integration> and verifies before landing, so a
-  refused merge is neither your step nor the user's.`, then the done signal for `<n>`. A session that verified on the integration
-  branch's tip lands without step 4's rebase and verify.
+  refused merge is neither your step nor the user's.`, then the signals for `<n>`. A session that verified on the
+  integration branch's tip lands without step 4's rebase and verify.
 - **Review session prompt**, `<base>` being `git merge-base origin/<default branch> <integration>`: `Review this branch
   as one change: run /review-changes with <base> as the fixed point and #<parent> with its tickets as the spec source,
   then follow /implement from its step 4. Commit on this branch only; pushing, merging and pull requests are mine.`,
-  then the done signal for `<parent>`.
+  then the signals for `<parent>`.
 - **Capacity**: tickets land on the integration branch, whose pull request stays a draft. Where `AGENTS.md` says CI
   skips drafts, check capacity without `--ci`; otherwise with it.
 
@@ -114,11 +116,11 @@ On `#<n> done`, from a ticket session or the user:
    - On a conflict, `git -C <path> rebase --abort` and prompt `<repo>-t<n>`: "Rebase this branch onto
      `<integration>`, resolving the conflicts with /resolving-merge-conflicts and the rules under "Rebasing a ticket
      branch" in `docs/agents/ticket-sessions.md`, if any. Then run the verify command `AGENTS.md` names and, once it
-     passes, the signal from your prompt again." Then wait for the next `#<n> done`.
+     passes, the done signal from your prompt again." Then wait for the next `#<n> done`.
    - After a clean rebase, run the verify command `AGENTS.md` names in `<path>`, with ticket `<n>`'s session
      environment set, so it takes turns with the ticket sessions. If it fails, prompt `<repo>-t<n>` with its summary
-     and the log's path, asking for a fix, a fresh review and the signal from its prompt again, and wait for the next
-     `#<n> done`.
+     and the log's path, asking for a fix, a fresh review and the done signal from its prompt again, and wait for the
+     next `#<n> done`.
 
    Without a rebase, the ticket session's own verify run covers the branch, so run none here. If step 4's push is
    refused, tell the user why and wait.
@@ -133,6 +135,14 @@ On `#<n> done`, from a ticket session or the user:
 
 Tell the user in one line what landed, then go back to step 2. Done when the ticket is marked landed and its
 worktree, branch and workspace are gone.
+
+### A waiting ticket
+
+On `#<n> waiting: <reason>`, tell the user in one line, pointing them to the `<repo> #<n>` workspace. When the reason
+is a failing check the ticket's diff does not touch, run the verify command `AGENTS.md` names here, on the integration
+branch's tip, with ticket `<n>`'s session environment set. If it fails there too, tell the user the integration branch
+is red, with the failing tests; otherwise prompt `<repo>-t<n>` that the failure passes on `<integration>`, with the
+log's path. Then wait for the next `#<n> done`.
 
 ## 5. Review the whole branch
 
