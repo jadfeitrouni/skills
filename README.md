@@ -108,7 +108,7 @@ its MIT license. They were last synced with his repo at `fe3b143` (1 December 20
 | `grilling` | `skills/productivity/grilling` | unchanged |
 | `writing-for-agents` | `skills/productivity/writing-for-agents` | unchanged |
 | `to-spec` | `skills/engineering/to-spec` | points at `setup-skills`; reads ADRs as history |
-| `to-tickets` | `skills/engineering/to-tickets` | points at `setup-skills`; reads ADRs as history |
+| `to-tickets` | `skills/engineering/to-tickets` | points at `setup-skills`; reads ADRs as history; parallel tickets touch disjoint code, slices as wide as a context window, an area too big for one splits at a contract, with a final wire ticket |
 | `triage` | `skills/engineering/triage` | makes the low-risk call; grilling updates only the glossary |
 | `tdd` | `skills/engineering/tdd` | points at `review-changes`; reads ADRs as history |
 | `domain-modeling` | `skills/engineering/domain-modeling` | stricter ADR bar: beyond the code, never for a feature, written only on the user's yes; ADRs are history the user's direction outranks |
