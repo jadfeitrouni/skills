@@ -8,7 +8,9 @@ You are the **dispatcher** for the tickets of one parent spec, passed as `#<pare
 by its own ticket session, in its own worktree and workspace. A session stops for the user only on what its review
 leaves to them, then signals that it is done. You launch those sessions, land each done ticket on the integration
 branch, and launch whatever that unblocks. The user's gate is the integration branch's pull request, which they merge.
-You implement nothing and review nothing.
+Running this skill is their go-ahead for every step up to that gate: each push of the integration branch, the
+whole-branch review once every ticket has landed, and the pull request's cover letter. You implement nothing and review
+nothing.
 
 Load the `ticket-sessions` skill first: the session operations named below are its.
 
@@ -66,9 +68,8 @@ that ticket's workspace.
    make the checks for before the first session. If one fails, tell the user and stop; on the default branch, have
    them rerun from an integration-branch worktree (`wt switch --create <integration>`).
 4. Make the log folder.
-5. Push the integration branch: `git push -u origin <integration>`, which leaves an up-to-date branch as it is.
-   Running this skill is the user's go-ahead for every push of the integration branch this run makes. If the push is
-   refused, tell the user why and stop.
+5. Push the integration branch: `git push -u origin <integration>`, which leaves an up-to-date branch as it is. If the
+   push is refused, tell the user why and stop.
 6. Find the tickets an earlier run merged but never marked: each local branch `<integration>-<n>` whose tip is an
    ancestor of `<integration>` and differs from its base. Its base is the `onto` commit of its newest
    `rebase (finish)` entry in `git reflog show --format='%H %gs' <integration>-<n>`, or else the commit of its
@@ -96,13 +97,14 @@ landed, and its blockers. Keep just those; drop the bodies.
 
 ## 3. Launch the frontier
 
-For each frontier ticket, while the capacity check shows a free slot, start its session on branch `<integration>-<n>`
-from `<integration>`, with the ticket session prompt. If frontier tickets are left and no slot is free, run the
-capacity check with `--wait` as a background task.
+Once every ticket has landed, go straight on to step 5 in this turn.
+
+Otherwise, for each frontier ticket, while the capacity check shows a free slot, start its session on branch
+`<integration>-<n>` from `<integration>`, with the ticket session prompt. If frontier tickets are left and no slot is
+free, run the capacity check with `--wait` as a background task.
 
 Tell the user, one line per ticket, what you launched. Then end your turn and wait: the ticket sessions' signals, the
 background capacity check and the user wake you. Done when every frontier ticket is in flight or waiting for a slot.
-Once every ticket has landed, go to step 5.
 
 ## 4. Land a done ticket
 
@@ -163,7 +165,7 @@ Done when reviewed reads as the integration branch's tip.
 1. Rewrite the pull request's title as `AGENTS.md` describes and its body with `/pr`, keeping `Closes #<n>` for each
    landed ticket. Gather the Your steps that sessions commented on the landed tickets and on `#<parent>` into one
    **Your steps** list in the body, "None" when there are none. The parent spec stays open for the user to close.
-2. Show the user the title and body, and on their go-ahead apply them with `gh pr edit <integration>`.
+2. Apply them with `gh pr edit <integration>`, then give the user the pull request's link.
 3. Offer the user `/retro` over this run's window, `#<parent>` and its tickets: the review tables the sessions
    commented show which mistakes repeated across them.
 
