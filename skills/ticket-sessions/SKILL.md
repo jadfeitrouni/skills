@@ -72,7 +72,9 @@ Ticket `<n>`'s session environment, which its session and every check run for it
 
 ## Starting a session
 
-To start ticket `<n>` on branch `<branch>`, cut from `<base>`, with prompt `<prompt>`:
+To start ticket `<n>` on branch `<branch>`, cut from `<base>`, with prompt `<prompt>`, take the steps below. When
+`docs/agents/ticket-sessions.md` has a "Starting a session" section, follow it too: it says where each of its
+additions goes among these steps.
 
 1. Claim its slot: `node <this skill's directory>/scripts/capacity.mjs --claim=<repo>-t<n>`, with the `--ci` your
    capacity check takes. It claims only while `slots` is above 0, one dispatcher at a time across the machine, so two
