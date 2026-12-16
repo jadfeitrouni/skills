@@ -79,8 +79,9 @@ additions goes among these steps.
 1. Claim its slot: `node <this skill's directory>/scripts/capacity.mjs --claim=<repo>-t<n>`, with the `--ci` your
    capacity check takes. It claims only while `slots` is above 0, one dispatcher at a time across the machine, so two
    repos' dispatchers never take the same slot. Exit 2 means no slot was free: start nothing, as if the capacity check
-   had shown 0. The claim holds the slot until the session runs, for up to 30 minutes. If a later step fails, give it
-   back: `node <this skill's directory>/scripts/capacity.mjs --release=<repo>-t<n>`.
+   had shown 0. The claim holds the slot until a check sees the session running or `term close` ends it, for up to
+   30 minutes. If a later step fails, give it back: `node <this skill's directory>/scripts/capacity.mjs
+   --release=<repo>-t<n>`.
 2. `wt switch --create <branch> --base <base> --no-cd < /dev/null`. On "needs approval", stop starting sessions and
    ask the user to run `! wt config approvals add`, then resume.
 3. Find the worktree's path in `git worktree list --porcelain`, then wait until it is ready as "Worktree ready" in
@@ -94,5 +95,5 @@ additions goes among these steps.
 ## Closing a session
 
 The session is still running inside its worktree, so in this order: `term close <repo>-t<n>`, which closes its
-workspace too, then `wt remove <branch> < /dev/null`. worktrunk judges merges against the default
+workspace and gives back its claim, then `wt remove <branch> < /dev/null`. worktrunk judges merges against the default
 branch, so it keeps a branch not merged there.

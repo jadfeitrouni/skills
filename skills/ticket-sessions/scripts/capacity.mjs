@@ -6,7 +6,7 @@
 //   node capacity.mjs --ci                  also the CI limit, counting the repo's workflow runs queued or running
 //   node capacity.mjs --wait                exit only once a slot is free, re-checking every 5 minutes
 //   node capacity.mjs --claim=<repo>-t<n>   take a slot for that session before starting it; exits 2 when none is free
-//   node capacity.mjs --release=<repo>-t<n> give back a claim whose session failed to start
+//   node capacity.mjs --release=<repo>-t<n> give back a claim whose session failed to start or has closed
 //   node capacity.mjs --landing=<repo>-t<n> mark a running session landing, so it stops counting against agent limits
 
 import { execFileSync } from "node:child_process";

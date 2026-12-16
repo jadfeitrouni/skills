@@ -14,7 +14,7 @@
 
 import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 function run(command, args) {
@@ -270,6 +270,13 @@ function parseStart(args) {
   return options;
 }
 
+// capacity.mjs prunes a claim only when a check sees its session running, which a short session can finish before.
+function releaseClaim(name) {
+  if (!/-t\d+$/.test(name)) return;
+  const capacity = resolve(dirname(realpathSync(process.argv[1])), "capacity.mjs");
+  execFileSync(process.execPath, [capacity, `--release=${name}`], { stdio: "inherit" });
+}
+
 function main([command, name, ...rest]) {
   const terminal = detect();
   if (!terminal) {
@@ -288,9 +295,12 @@ function main([command, name, ...rest]) {
       needsName();
       return console.log(JSON.stringify({ name, state: terminal.state(name) }));
     case "name":
+      needsName();
+      return terminal.name(name);
     case "close":
       needsName();
-      return terminal[command](name);
+      terminal.close(name);
+      return releaseClaim(name);
     case "send":
       needsName();
       if (!rest.length) throw new Error("send needs the text");
