@@ -41,12 +41,14 @@ that ticket's workspace.
      `gh pr edit <integration> --body-file`.
 - **In flight**: a ticket whose `<integration>-<n>` worktree exists (`git worktree list`). Its session is
   `<repo>-t<n>`.
+- **Orchestrator**: your session, `<repo>-orch-<parent>`. One runs per spec, so several specs of one repo run side by
+  side, each on its own integration branch.
 - **Frontier**: every open ticket neither landed nor in flight whose blockers have all landed or are closed.
 - **Signals**: how a session's prompt ends, `<t>` being its ticket and each `<signal …>` the signal command to
-  `<repo>-orch` with that message, written out: `Once the work is committed and no row of your report is Proposed,
-  comment your report's table on #<t>, with its Your steps unless they read None, then run exactly: <signal "#<t>
-  done">. Whenever you stop short of that, for a Proposed row, a question or a failure you cannot fix, first run
-  exactly: <signal "#<t> waiting: <one-line reason>">.`
+  `<repo>-orch-<parent>` with that message, written out: `Once the work is committed and no row of your report is
+  Proposed, comment your report's table on #<t>, with its Your steps unless they read None, then run exactly:
+  <signal "#<t> done">. Whenever you stop short of that, for a Proposed row, a question or a failure you cannot fix,
+  first run exactly: <signal "#<t> waiting: <one-line reason>">.`
 - **Ticket session prompt**: `/implement #<n>. Commit on this branch only; pushing, merging and pull requests are
   mine. Right before each run of the verify command, bring in what has landed: git merge --ff-only <integration>;
   when git refuses, verify as is. The dispatcher rebases onto <integration> and verifies before landing, so a
@@ -62,8 +64,8 @@ that ticket's workspace.
 ## 1. Start
 
 1. Check you are inside the terminal tool; outside it, say so and stop.
-2. If list sessions shows a `<repo>-orch` session, another orchestrator already runs in this repo: tell the user and
-   stop. Otherwise, name yourself `<repo>-orch`.
+2. If list sessions shows a `<repo>-orch-<parent>` session, another orchestrator already runs this spec: tell the user
+   and stop. Otherwise, name yourself `<repo>-orch-<parent>`.
 3. Check the integration branch (see Reference) and that `git status --porcelain --untracked-files=no` is empty, and
    make the checks for before the first session. If one fails, tell the user and stop; on the default branch, have
    them rerun from an integration-branch worktree (`wt switch --create <integration>`).
@@ -76,9 +78,10 @@ that ticket's workspace.
    oldest entry, where it was created. For each one, finish step 4 from its step 4, marking it landed from
    `<base>..<integration>-<n>`.
 7. List the in-flight tickets and check each has its `<repo>-t<n>` session (list sessions). Report one with no
-   session to the user rather than relaunching it.
+   session to the user rather than relaunching it. Prompt each one that has its session with its signals, since a
+   session an earlier run started may signal another name.
 
-Done when you are `<repo>-orch`, the integration branch is pushed, and you know every ticket in flight.
+Done when you are `<repo>-orch-<parent>`, the integration branch is pushed, and you know every ticket in flight.
 
 ## 2. Read the tickets
 
