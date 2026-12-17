@@ -51,9 +51,8 @@ that ticket's workspace.
   first run exactly: <signal "#<t> waiting: <one-line reason>">.`
 - **Ticket session prompt**: `/implement #<n>. Commit on this branch only; pushing, merging and pull requests are
   mine. Right before each run of the verify command, bring in what has landed: git merge --ff-only <integration>;
-  when git refuses, verify as is. The dispatcher rebases onto <integration> and verifies before landing, so a
-  refused merge is neither your step nor the user's.`, then the signals for `<n>`. A session that verified on the
-  integration branch's tip lands without step 4's rebase and verify.
+  when git refuses, verify as is. Landing rebases onto <integration> and checks the branch again, so a refused
+  merge is neither your step nor the user's.`, then the signals for `<n>`.
 - **Review session prompt**, `<base>` being `git merge-base origin/<default branch> <integration>`: `Review this branch
   as one change: run /review-changes with <base> as the fixed point and #<parent> with its tickets as the spec source,
   then follow /implement from its step 4. Commit on this branch only; pushing, merging and pull requests are mine.`,
@@ -115,27 +114,36 @@ On `#<n> done`, from a ticket session or the user:
 
 1. Check the ticket worktree has no uncommitted changes and has commits ahead of the integration branch. If not, tell
    the user what you found and wait.
-2. If the integration branch has moved since the ticket started
-   (`git merge-base --is-ancestor <integration> <integration>-<n>` fails), rebase:
-   `git -C <path> rebase <integration>`.
-   - On a conflict, `git -C <path> rebase --abort` and prompt `<repo>-t<n>`: "Rebase this branch onto
-     `<integration>`, resolving the conflicts with /resolving-merge-conflicts and the rules under "Rebasing a ticket
-     branch" in `docs/agents/ticket-sessions.md`, if any. Then run the verify command `AGENTS.md` names and, once it
-     passes, the done signal from your prompt again." Then wait for the next `#<n> done`.
-   - After a clean rebase, run the verify command `AGENTS.md` names in `<path>`, with ticket `<n>`'s session
-     environment set, so it takes turns with the ticket sessions. If it fails, prompt `<repo>-t<n>` with its summary
-     and the log's path, asking for a fix, a fresh review and the done signal from its prompt again, and wait for the
-     next `#<n> done`.
-
-   Without a rebase, the ticket session's own verify run covers the branch, so run none here. If step 4's push is
-   refused, tell the user why and wait.
-3. Note the integration branch's tip as `<tip>` (`git rev-parse <integration>`), then land it. `wt merge` merges the
-   branch of the worktree it runs in, so run it in the ticket's:
-   `wt -C <path> merge <integration> --no-squash --no-commit --no-remove < /dev/null`.
-4. Push the integration branch (`git push origin <integration>`), then mark the ticket landed from
-   `<tip>..<integration>`. For `#<parent>`, the whole-branch review, mark nothing landed: record the integration
-   branch's tip as reviewed instead. When `<tip>..<integration>` changes `.config/wt.toml`, worktrunk's hooks, the
-   next session start needs their approval: ask the user now to run `! wt config approvals add`.
+2. When the repo's `.config/wt.toml` has a `pre-merge` hook, its checks are the landing checks: go to step 3.
+   Otherwise, if the integration branch has moved since the ticket started
+   (`git merge-base --is-ancestor <integration> <integration>-<n>` fails), rebase and verify here:
+   `git -C <path> rebase <integration>`, then the verify command `AGENTS.md` names in `<path>`, with ticket `<n>`'s
+   session environment set so it takes turns with the ticket sessions, and its output in the log folder. Handle a
+   conflict or a failed check as step 3 lists. Without a rebase, the ticket session's own verify run covers the
+   branch, so run none here.
+3. Note the integration branch's tip as `<tip>` (`git rev-parse <integration>`), then land the ticket. `wt merge`
+   merges the branch of the worktree it runs in, so run it in the ticket's, with ticket `<n>`'s session environment
+   set so its checks take turns with the ticket sessions, and its output in the log folder:
+   `wt -C <path> --config-set merge.rebase=true merge <integration> --no-squash --no-commit --no-remove < /dev/null`.
+   It rebases the ticket onto the integration branch, runs the `pre-merge` hook, and fast-forwards the integration
+   branch only once the hook passes. The `--config-set` keeps the rebase on whatever a machine's own config says. Land
+   with the hooks every time, also when worktrunk suggests `--no-hooks` after a failed check. When it refuses, nothing
+   landed; tell why from the log's tail and `git -C <path> status`:
+   - **Needs approval**: ask the user to run `! wt config approvals add`, then run step 3 again.
+   - **The rebase conflicted**: the status shows a rebase in progress, left open in the worktree. Prompt
+     `<repo>-t<n>`: "Landing rebased this branch onto `<integration>` and hit a conflict, and the rebase is still
+     open. Resolve it with /resolving-merge-conflicts and the rules under "Rebasing a ticket branch" in
+     `docs/agents/ticket-sessions.md`, if any, and run `git rebase --continue`. Then run the verify command
+     `AGENTS.md` names and, once it passes, the done signal from your prompt again." Wait for the next `#<n> done`.
+   - **A check failed**: the branch stays rebased onto the integration branch. Prompt `<repo>-t<n>` with the log's
+     last lines, which name the check and the command that reruns it, and the log's path, asking for a fix on this
+     branch, a fresh review and the done signal from its prompt again. Wait for the next `#<n> done`.
+   - **The integration branch moved while the checks ran**: run step 3 again.
+4. Push the integration branch (`git push origin <integration>`); if the push is refused, tell the user why and wait.
+   Then mark the ticket landed from `<tip>..<integration>`. For `#<parent>`, the whole-branch review, mark nothing
+   landed: record the integration branch's tip as reviewed instead. When `<tip>..<integration>` changes
+   `.config/wt.toml`, worktrunk's hooks, the next session start and the next landing need their approval: ask the user
+   now to run `! wt config approvals add`.
 5. Close the ticket's session, then `git branch -d <integration>-<n>`: worktrunk kept the branch, which has not merged
    into the default branch, and `git branch -d` judges against the integration branch, where it has landed.
 
