@@ -26,12 +26,14 @@ the checks they name, when they name them.
 4. Act on the findings and follow-ups as `/review-changes` describes under "Act on the findings".
 5. Run the verify command `AGENTS.md` names, as it describes, until it passes. Each run follows a change: read what
    failed from its output or log, fix it, then run again. When two fixes for the same failure have both failed, write
-   down what they both assumed and test that before a third.
+   down what they both assumed and test that before a third. When the third fails too, stop: report the failure, the
+   three fixes and what they assumed.
 6. Commit the verified files, unchanged, to the current branch. Split them into commits by logical change, the
    campsite cleanup in its own, but don't verify each commit: branches are squash-merged, so only the final tree must
    pass, and step 5 checked it.
-7. Report the commits and the review's report: its table, follow-ups and Your steps. When a row is **Proposed**, stop
-   there for the user. When they answer, make the fixes they pick, run steps 5 and 6 again, report the table with
-   those rows updated, and go on to step 8 unless a new row is Proposed.
+7. Report the commits, the lines of the verify command's output that show it passed, and the review's report: its
+   table, follow-ups and Your steps. When a row is **Proposed**, stop there for the user. When they answer, make the
+   fixes they pick, run steps 5 and 6 again, report the table with those rows updated and the new passing output, and
+   go on to step 8 unless a new row is Proposed.
 8. When pushing and pull requests are yours, run /land. They are yours unless your prompt keeps them for someone else;
    then they are that someone's, and stay out of Your steps.
