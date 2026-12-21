@@ -152,11 +152,11 @@ worktree, branch and workspace are gone.
 
 ### A waiting ticket
 
-On `#<n> waiting: <reason>`, tell the user in one line, pointing them to the `<repo> #<n>` workspace. When the reason
-is a failing check the ticket's diff does not touch, run the verify command `AGENTS.md` names here, on the integration
-branch's tip, with ticket `<n>`'s session environment set. If it fails there too, tell the user the integration branch
-is red, with the failing tests; otherwise prompt `<repo>-t<n>` that the failure passes on `<integration>`, with the
-log's path. Then wait for the next `#<n> done`.
+On `#<n> waiting: <reason>`, say nothing to the user: the session has already asked them in its own workspace. When
+the reason is a failing check the ticket's diff does not touch, run the verify command `AGENTS.md` names here, on the
+integration branch's tip, with ticket `<n>`'s session environment set. If it fails there too, tell the user the
+integration branch is red, with the failing tests; otherwise prompt `<repo>-t<n>` that the failure passes on
+`<integration>`, with the log's path. Then wait for the next `#<n> done`.
 
 ## 5. Review the whole branch
 
