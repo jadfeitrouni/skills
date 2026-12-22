@@ -7,6 +7,9 @@ disable-model-invocation: true
 Implement the work described by the user in the spec or tickets, in these steps. They are the whole bar for done: run
 the checks they name, when they name them.
 
+Batch tool calls throughout: every turn re-reads the whole conversation, so send independent searches, reads and checks
+together in one turn.
+
 1. If the user passes a ticket reference, fetch it from the issue tracker and state its title; if the reference is
    ambiguous, ask. Record the starting commit: `git rev-parse HEAD`.
 2. Build the work, using /tdd where possible at pre-agreed seams. Run typechecking and single test files regularly.
