@@ -183,8 +183,8 @@ const rex = {
   },
   send(name, text) {
     const { session_id, block_id } = this.block(name);
-    run("rex", ["send", "-s", session_id, "-b", block_id, text]);
-    run("rex", ["send-key", "-s", session_id, "-b", block_id, "enter"]);
+    // Claude Code's vim mode reads typed text as commands in NORMAL mode, but takes a paste as text.
+    run("rex", ["send", "--submit", "-s", session_id, "-b", block_id, text]);
   },
   // A Rex pane sets REX_BLOCK but not REX_SESSION.
   session() {
