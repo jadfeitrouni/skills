@@ -56,6 +56,7 @@ The skills hold no repo specifics. Each repo supplies those through its own `AGE
 | `to-spec` | user | Turn the conversation into a spec on the issue tracker |
 | `to-tickets` | user | Split a spec into tracer-bullet tickets with blocking edges |
 | `triage` | user | Move incoming issues through the triage roles to agent-ready briefs |
+| `next` | user | Show what to work on next across the open issues, by priority, and start what you pick |
 | `implement` | user | Build a ticket test-first, review it, verify, commit, then land it |
 | `orchestrate` | user | Run a spec's tickets in parallel sessions and land them on an integration branch |
 | `dispatch` | user | Run triaged standalone issues in parallel sessions, each landed through its own pull request |
@@ -109,7 +110,7 @@ its MIT license. They were last synced with his repo at `fe3b143` (1 December 20
 | `writing-for-agents` | `skills/productivity/writing-for-agents` | unchanged |
 | `to-spec` | `skills/engineering/to-spec` | points at `setup-skills`; reads ADRs as history |
 | `to-tickets` | `skills/engineering/to-tickets` | points at `setup-skills`; reads ADRs as history; parallel tickets touch disjoint code, slices as wide as a context window, an area too big for one splits at a contract, with a final wire ticket |
-| `triage` | `skills/engineering/triage` | makes the low-risk call; grilling updates only the glossary |
+| `triage` | `skills/engineering/triage` | makes the low-risk and priority calls; a `backlog` role; grilling updates only the glossary |
 | `tdd` | `skills/engineering/tdd` | points at `review-changes`; reads ADRs as history |
 | `domain-modeling` | `skills/engineering/domain-modeling` | stricter ADR bar: beyond the code, never for a feature, written only on the user's yes; ADRs are history the user's direction outranks |
 | `codebase-design` | `skills/engineering/codebase-design` | unchanged |
@@ -123,4 +124,4 @@ its MIT license. They were last synced with his repo at `fe3b143` (1 December 20
 | `review-changes` | `skills/engineering/code-review` | renamed; reviews uncommitted work too; hard checks (comments among them), finding kinds, stop reasons, follow-up routing and an outcome table |
 | `implement` | `skills/engineering/implement` | campsite rule, which deletes comments that only say what the code does; reviews before committing and acts on the findings; stops only on Proposed rows; verifies as `AGENTS.md` says; lands through `land` |
 
-`orchestrate`, `dispatch`, `land` and `ticket-sessions` are mine.
+`next`, `orchestrate`, `dispatch`, `land` and `ticket-sessions` are mine.

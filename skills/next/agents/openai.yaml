@@ -1,0 +1,5 @@
+interface:
+  display_name: "Next"
+  short_description: "Show what to work on next, and start it"
+policy:
+  allow_implicit_invocation: false

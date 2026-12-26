@@ -22,19 +22,17 @@ that ticket's workspace.
 ## Reference
 
 - **Default branch**: `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`.
-- **Queue**: open issues labelled `ready-for-agent` with no parent, no open blocker, no assignee and no `in-progress`
-  label, oldest first:
+- **Queue**: the open `ready-for-agent` issues this machine may start, most important first. Each line it prints is one
+  issue, with its `priority` and whether it is `lowRisk`:
 
   ```sh
-  gh api --paginate 'repos/{owner}/{repo}/issues?state=open&labels=ready-for-agent&sort=created&direction=asc&per_page=100' \
-    --jq '.[] | select(.pull_request == null and .parent_issue_url == null
-      and .issue_dependencies_summary.blocked_by == 0 and (.assignees | length) == 0
-      and ([.labels[].name] | index("in-progress") | not))
-      | {number, title, lowRisk: ([.labels[].name] | index("low-risk") != null), macosOnly: ([.labels[].name] | index("macos-only") != null), linuxOnly: ([.labels[].name] | index("linux-only") != null)}'
+  node <the ticket-sessions skill's directory>/scripts/issues.mjs --queue
   ```
 
-  An assignee means someone, usually the user, is doing it by hand. On non-macOS (`uname -s` is not `Darwin`), skip
-  entries with `macosOnly: true`. On non-Linux (`uname -s` is not `Linux`), skip entries with `linuxOnly: true`.
+  It puts `priority: high` first, then what unblocks other issues, then bugs, then the oldest. It leaves out an issue
+  that has a parent, an open blocker, an assignee, a pull request, `in-progress` or `backlog`, and one whose
+  `macos-only` or `linux-only` label names another platform. An assignee means someone, usually the user, is doing it
+  by hand.
 - **Low-risk**: the `low-risk` label, set at triage against the rule in `docs/agents/triage-labels.md`.
 - **Branch**: issue `<n>` builds on `dispatch/<n>`, cut from the default branch.
 - **Update the default branch**: `git fetch origin`, then fast-forward the local default branch to
@@ -81,12 +79,12 @@ Done when you are `<repo>-dispatch` and you know every issue in progress and eve
 1. Update the default branch, so each branch starts from every pull request merged so far. If it cannot fast-forward,
    tell the user why and launch nothing.
 2. Run the capacity check and read the queue.
-3. For each free slot, take the next issue in the queue:
+3. For each free slot, take the first issue left in the queue:
    1. Claim it first: `gh issue edit <n> --add-label in-progress`.
    2. Start its session on branch `dispatch/<n>` from the default branch, with the ticket session prompt. If it fails
       to start, remove the `in-progress` label again. When its slot claim found no free slot, stop filling slots;
       otherwise tell the user why.
-4. Tell the user, one line per issue, what you launched and whether it is `low-risk`.
+4. Tell the user, one line per issue, what you launched, and whether it is high priority or `low-risk`.
 5. If the queue still holds issues but no slot is free, run the capacity check with `--wait` as a background task.
    If the queue is empty and nothing is in progress or landing, tell the user the queue is done.
 

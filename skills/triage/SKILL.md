@@ -28,22 +28,25 @@ Two **category** roles:
 - `bug`: something is broken
 - `enhancement`: new feature or improvement
 
-Six **state** roles:
+Seven **state** roles:
 
 - `needs-triage`: maintainer needs to evaluate
 - `needs-info`: waiting on reporter for more information
 - `ready-for-agent`: fully specified, ready for an AFK agent
 - `ready-for-human`: needs human implementation
 - `wontfix`: will not be actioned
+- `backlog`: worth doing, but not now; no agent picks it up until the maintainer moves it out
 - `spec`: a spec, broken into tickets by `/to-tickets` and run by `/orchestrate`; `/to-spec` applies it and triage leaves it as it is
 
 For a PR, the same states read against the attached code: `ready-for-agent` means a brief is attached and an agent should take the next step on the diff; `ready-for-human` means it's ready for a human to merge.
+
+One **priority** label, `priority: high`: do it before everything else. Without it an issue is normal priority, which most are. `/next` and `/dispatch` follow it.
 
 Every triaged issue should carry exactly one category role and one state role. If state roles conflict, flag it and ask the maintainer before doing anything else.
 
 These are canonical role names. The actual label strings used in the issue tracker may differ. The mapping should have been provided to you. If not, tell the user to run `/setup-skills`.
 
-State transitions: an unlabeled issue normally goes to `needs-triage` first; from there it moves to `needs-info`, `ready-for-agent`, `ready-for-human`, or `wontfix`. `needs-info` returns to `needs-triage` once the reporter replies. The maintainer can override at any time; flag transitions that look unusual and ask before proceeding.
+State transitions: an unlabeled issue normally goes to `needs-triage` first; from there it moves to `needs-info`, `ready-for-agent`, `ready-for-human`, `backlog`, or `wontfix`. `needs-info` returns to `needs-triage` once the reporter replies. The maintainer can override at any time; flag transitions that look unusual and ask before proceeding.
 
 ## Invocation
 
@@ -58,7 +61,7 @@ The maintainer invokes `/triage` and describes what they want in natural languag
 
 Query the issue tracker and present three buckets, oldest first:
 
-1. **Unlabeled**: never triaged.
+1. **No state role**: never triaged, or labelled with only a category. Leave out an issue labelled `in-progress` or `landed`, or that an open pull request closes: it is being worked on.
 2. **`needs-triage`**: evaluation in progress.
 3. **`needs-info` with reporter activity since the last triage notes**: needs re-evaluation.
 
@@ -78,6 +81,8 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 
 5. **Apply the outcome:**
    - `ready-for-agent`: post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)). Then make the **risk call** when `docs/agents/triage-labels.md` has a Risk section: check the brief against its rule, recommend `low-risk` or not, naming the acceptance criterion or the area that decides it, and apply `low-risk` only on the maintainer's yes. When `docs/agents/triage-labels.md` has a Platform section, also check whether a platform label (such as `macos-only`) applies and apply it.
+   - `ready-for-agent` and `ready-for-human` also get a **priority call**: recommend high, normal or `backlog` in one line with the reason, and apply `priority: high` only on the maintainer's yes. High is for what users hit today, what blocks a release, or what blocks another high issue. When the maintainer says not now, the outcome is `backlog`.
+   - `backlog`: apply the role in place of any other state role and of `priority: high`. Keep the brief or notes in a comment, so moving it out later starts from them.
    - `ready-for-human`: same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).
    - `needs-info`: post triage notes (template below).
    - For `wontfix`, close the issue, with the comment depending on *why*:
@@ -88,7 +93,7 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 
 ## Quick state override
 
-If the maintainer says "move #42 to ready-for-agent", trust them and apply the role directly. Confirm what you're about to do (role changes, comment, close), then act. Skip grilling. If moving to `ready-for-agent` without a grilling session, ask whether they want to write an agent brief, then make the risk call as step 5 describes.
+If the maintainer says "move #42 to ready-for-agent", trust them and apply the role directly. Confirm what you're about to do (role changes, comment, close), then act. Skip grilling. If moving to `ready-for-agent` without a grilling session, ask whether they want to write an agent brief, then make the risk and priority calls as step 5 describes.
 
 ## Needs-info template
 

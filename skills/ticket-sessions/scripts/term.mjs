@@ -40,7 +40,7 @@ const AGENT =
   : process.env.OPENCODE === "1" ? "opencode"
   : "claude";
 const SESSION_AGENTS = new Set(["claude", "opencode", "agy"]);
-const SKILLS = /\/(implement|review-changes|resolving-merge-conflicts|tdd|codebase-design)\b/g;
+const SKILLS = /\/(implement|review-changes|resolving-merge-conflicts|tdd|codebase-design|dispatch|orchestrate)\b/g;
 
 const sessionPrompt = (prompt) => (AGENT === "opencode" ? prompt.replace(SKILLS, "@$1") : prompt);
 
