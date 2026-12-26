@@ -143,6 +143,10 @@ const herdr = {
   },
 };
 
+// The bytes a terminal puts around a paste (bracketed paste mode).
+const PASTE_START = "\x1b[200~";
+const PASTE_END = "\x1b[201~";
+
 // A session's name is its block's label. Each ticket session gets a tab in the Rex session that started it, so one
 // dispatcher's tickets sit together as its tabs; close closes that tab.
 const rex = {
@@ -183,8 +187,15 @@ const rex = {
   },
   send(name, text) {
     const { session_id, block_id } = this.block(name);
+    const target = ["-s", session_id, "-b", block_id];
     // Claude Code's vim mode reads typed text as commands in NORMAL mode, but takes a paste as text.
-    run("rex", ["send", "--submit", "-s", session_id, "-b", block_id, text]);
+    if (this.sendCanSubmit()) return run("rex", ["send", "--submit", ...target, text]);
+    run("rex", ["send", ...target, `${PASTE_START}${text}${PASTE_END}`]);
+    run("rex", ["send-key", ...target, "enter"]);
+  },
+  // Rex 1.0.2 and earlier have no --submit.
+  sendCanSubmit() {
+    return run("rex", ["send", "--help"]).includes("--submit");
   },
   // A Rex pane sets REX_BLOCK but not REX_SESSION.
   session() {
