@@ -43,7 +43,10 @@ that ticket's workspace.
   `<repo>-t<n>`.
 - **Orchestrator**: your session, `<repo>-orch-<parent>`. One runs per spec, so several specs of one repo run side by
   side, each on its own integration branch.
-- **Frontier**: every open ticket neither landed nor in flight whose blockers have all landed or are closed.
+- **Frontier**: every open ticket neither landed nor in flight whose blockers have all landed or are closed, and that
+  this machine can run.
+- **Other machine**: a ticket labelled `macos-only` where `uname -s` is not `Darwin`, or `linux-only` where it is not
+  `Linux`. This run never launches it.
 - **Signals**: how a session's prompt ends, `<t>` being its ticket and each `<signal …>` the signal command to
   `<repo>-orch-<parent>` with that message, written out: `Once the work is committed and no row of your report is
   Proposed, comment your report's table on #<t>, with its Your steps unless they read None, then run exactly:
@@ -85,7 +88,7 @@ Done when you are `<repo>-orch-<parent>`, the integration branch is pushed, and 
 ## 2. Read the tickets
 
 1. List the parent's tickets, its sub-issues:
-   `gh api --paginate 'repos/{owner}/{repo}/issues/<parent>/sub_issues' --jq '.[] | {number, title, state, landed: any(.labels[]; .name == "landed")}'`.
+   `gh api --paginate 'repos/{owner}/{repo}/issues/<parent>/sub_issues' --jq '.[] | {number, title, state, landed: any(.labels[]; .name == "landed"), platform: [.labels[].name | select(. == "macos-only" or . == "linux-only")]}'`.
 2. Link the tickets that name the parent but are not its sub-issues yet: from
    `gh issue list --state all --search '"#<parent>" in:body' --json number,body`, take those whose `## Parent` section
    names `#<parent>`, and link each one missing from step 1:
@@ -95,7 +98,7 @@ Done when you are `<repo>-orch-<parent>`, the integration branch is pushed, and 
    `gh api 'repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by' --jq '[.[] | {number, state, landed: any(.labels[]; .name == "landed")}]'`.
 
 Done when every ticket naming the parent is its sub-issue, and you hold each one's number, title, state, whether it
-landed, and its blockers. Keep just those; drop the bodies.
+landed, its platform, and its blockers. Keep just those; drop the bodies.
 
 ## 3. Launch the frontier
 
@@ -105,7 +108,9 @@ Otherwise, for each frontier ticket, while the capacity check shows a free slot,
 `<integration>-<n>` from `<integration>`, with the ticket session prompt. If frontier tickets are left and no slot is
 free, run the capacity check with `--wait` as a background task.
 
-Tell the user, one line per ticket, what you launched. Then end your turn and wait: the ticket sessions' signals, the
+Tell the user, one line per ticket, what you launched. When nothing is in flight or waiting for a slot and other-machine
+tickets remain, name them and the platform they need, and ask the user to run `/orchestrate #<parent>` on such a
+machine, from the pushed integration branch. Then end your turn and wait: the ticket sessions' signals, the
 background capacity check and the user wake you. Done when every frontier ticket is in flight or waiting for a slot.
 
 ## 4. Land a done ticket
