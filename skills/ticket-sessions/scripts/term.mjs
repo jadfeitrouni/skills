@@ -167,7 +167,14 @@ const rex = {
   sessionBlocks() {
     return this.blocks()
       .filter((b) => b.creator_name === "com.superlogical.terminal")
-      .filter((b) => SESSION_AGENTS.has(this.call(b, "process").foreground?.name));
+      .filter((b) => this.runsAgent(b));
+  },
+  runsAgent(block) {
+    const { foreground } = this.call(block, "process");
+    if (SESSION_AGENTS.has(foreground?.name)) return true;
+    // `wt switch -x claude` keeps wt in the foreground, so Rex names wt as the owner of Claude Code's status.
+    const { records } = this.call(block, "program_status");
+    return records.some((r) => r.effective_app === "claude-code" && r.owner?.pid === foreground?.pid);
   },
   list() {
     return this.sessionBlocks().map((b) => ({ name: b.label, state: this.blockState(b) }));
